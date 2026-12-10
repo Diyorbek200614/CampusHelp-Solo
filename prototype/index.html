@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CampusHelp – Submit a request</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <strong>CampusHelp</strong>
+    <nav><a href="#track" id="nav-track">Track a request</a><a href="admin.html">Admin dashboard</a></nav>
+  </header>
+  <main>
+    <section class="card" id="form-card">
+      <h1>Submit a service request</h1>
+      <form id="request-form" novalidate>
+        <label for="studentId">Student ID *</label>
+        <input id="studentId" name="studentId" placeholder="e.g. U20261234" autocomplete="off">
+        <div class="error" id="err-studentId"></div>
+
+        <label for="category">Request category *</label>
+        <select id="category" name="category"><option value="">Select a category</option></select>
+        <div class="error" id="err-category"></div>
+
+        <label>Priority *</label>
+        <div class="radios" id="priority-group"></div>
+        <div class="error" id="err-priority"></div>
+
+        <label for="location">Location</label>
+        <input id="location" name="location" placeholder="Building / room (optional)">
+
+        <label for="description">Description *</label>
+        <textarea id="description" name="description" placeholder="Describe the problem (at least 10 characters)"></textarea>
+        <div class="error" id="err-description"></div>
+
+        <div class="actions"><button type="submit" id="submit-btn">Submit request</button></div>
+        <p class="note">Prototype: data is stored only in this browser. Login, email and SMS are simulated / out of scope.</p>
+      </form>
+    </section>
+
+    <section class="card confirm hidden" id="confirm-card">
+      <h1>✓ Request submitted</h1>
+      <div>Your request ID:</div>
+      <div class="rid" id="confirm-id"></div>
+      <div id="confirm-meta"></div>
+      <p class="note">Save this ID to track your request.</p>
+      <div class="actions" style="justify-content:center">
+        <button id="track-this">Track this request</button>
+        <button class="secondary" id="new-request">New request</button>
+      </div>
+    </section>
+
+    <section class="card" id="track">
+      <h1>Track a request</h1>
+      <div class="filters">
+        <input id="track-id" placeholder="CH-2026-0001" style="max-width:260px">
+        <button id="track-btn">Search</button>
+      </div>
+      <div class="error" id="track-error"></div>
+      <div id="track-result" class="hidden">
+        <div><b id="tr-id"></b> · <span id="tr-category"></span> · <span id="tr-priority"></span></div>
+        <div style="margin-top:6px">Status: <span class="badge" id="tr-status"></span> &nbsp; Assigned to: <b id="tr-assignee"></b></div>
+        <ul class="timeline" id="tr-history"></ul>
+      </div>
+    </section>
+  </main>
+  <script src="store.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    CH_CATEGORIES.forEach((c) => $("category").insertAdjacentHTML("beforeend", `<option>${c}</option>`));
+    CH_PRIORITIES.forEach((p) => $("priority-group").insertAdjacentHTML("beforeend",
+      `<label><input type="radio" name="priority" value="${p}"> ${p}</label>`));
+
+    function setError(field, message) {
+      $("err-" + field).textContent = message || "";
+      const input = $(field);
+      if (input) input.classList.toggle("invalid", !!message);
+    }
+
+    $("request-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const data = {
+        studentId: $("studentId").value.trim(),
+        category: $("category").value,
+        priority: (document.querySelector('input[name="priority"]:checked') || {}).value || "",
+        location: $("location").value.trim(),
+        description: $("description").value.trim(),
+      };
+      let ok = true;
+      setError("studentId", /^U\d{8}$/i.test(data.studentId) ? "" : (ok = false, "Enter a valid Student ID (U + 8 digits)."));
+      setError("category", data.category ? "" : (ok = false, "Choose a request category."));
+      setError("priority", data.priority ? "" : (ok = false, "Choose a priority."));
+      setError("description", data.description.length >= 10 ? "" : (ok = false, "Describe the problem in at least 10 characters."));
+      if (!ok) return;
+      data.studentId = data.studentId.toUpperCase();
+      const r = chCreate(data);
+      $("confirm-id").textContent = r.id;
+      $("confirm-meta").innerHTML = `Status: <span class="badge Open">Open</span> · Priority: ${r.priority} · ${r.category}`;
+      $("form-card").classList.add("hidden");
+      $("confirm-card").classList.remove("hidden");
+    });
+
+    $("new-request").addEventListener("click", () => {
+      $("request-form").reset();
+      $("confirm-card").classList.add("hidden");
+      $("form-card").classList.remove("hidden");
+    });
+
+    function track(id) {
+      const r = chFind(id);
+      $("track-error").textContent = r ? "" : "No request found with this ID.";
+      $("track-result").classList.toggle("hidden", !r);
+      if (!r) return;
+      $("tr-id").textContent = r.id;
+      $("tr-category").textContent = r.category;
+      $("tr-priority").textContent = r.priority + " priority";
+      $("tr-status").textContent = r.status;
+      $("tr-status").className = "badge " + r.status.replace(" ", "");
+      $("tr-assignee").textContent = r.assignee;
+      $("tr-history").innerHTML = r.history.map(([s, t]) => `<li><b>${s}</b> — ${t}</li>`).join("");
+    }
+    $("track-btn").addEventListener("click", () => track($("track-id").value));
+    $("track-this").addEventListener("click", () => {
+      $("track-id").value = $("confirm-id").textContent;
+      track($("track-id").value);
+      $("track").scrollIntoView({ behavior: "smooth" });
+    });
+  </script>
+</body>
+</html>
