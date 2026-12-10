@@ -37,3 +37,6 @@ td select { padding:6px 8px; }
 .hidden { display:none; }
 .table-wrap { overflow-x:auto; }
 @media (max-width:600px) { .stats { grid-template-columns:1fr; } main { margin:14px auto; } }
+/* DEF-01 fix: status/assignee selects were too narrow and cut "In Progress" / "Completed" */
+td select[data-field="status"] { min-width: 132px; }
+td select[data-field="assignee"] { min-width: 150px; }
