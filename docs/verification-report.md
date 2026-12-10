@@ -34,4 +34,4 @@
 - **CR-01** email acknowledgment — deferred to the production phase.
 - Prototype uses browser storage only; no server, database, login, email or SMS (out of scope).
 - **Independent peer review** was not possible in a single-member team; self-review checklists were used instead (risk R6).
-- Student ID in the team table is a placeholder until the final report.
+- Student ID added to the team table at closure.
