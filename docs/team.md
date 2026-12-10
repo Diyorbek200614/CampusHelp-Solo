@@ -4,9 +4,9 @@ CampusHelp is delivered by a **single-member team**. The student was not assigne
 
 | Full name | Student ID | GitHub username | Role(s) |
 |---|---|---|---|
-| Diyorjon Sobirov | [Student ID] | [@Diyorbek200614](https://github.com/Diyorbek200614) | Student A – Project Manager |
-| Diyorjon Sobirov | [Student ID] | [@Diyorbek200614](https://github.com/Diyorbek200614) | Student B – Business Analyst & Designer |
-| Diyorjon Sobirov | [Student ID] | [@Diyorbek200614](https://github.com/Diyorbek200614) | Student C – Quality & Risk Coordinator |
+| Diyorjon Sobirov | 4283260 | [@Diyorbek200614](https://github.com/Diyorbek200614) | Student A – Project Manager |
+| Diyorjon Sobirov | 4283260 | [@Diyorbek200614](https://github.com/Diyorbek200614) | Student B – Business Analyst & Designer |
+| Diyorjon Sobirov | 4283260 | [@Diyorbek200614](https://github.com/Diyorbek200614) | Student C – Quality & Risk Coordinator |
 
 ## Responsibilities
 
