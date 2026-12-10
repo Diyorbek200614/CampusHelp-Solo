@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CampusHelp – Admin dashboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <strong>CampusHelp Admin</strong>
+    <nav><a href="index.html">Student portal</a></nav>
+  </header>
+  <main>
+    <div class="stats">
+      <div class="stat"><span>Open</span><b id="count-open">0</b></div>
+      <div class="stat"><span>In Progress</span><b id="count-progress">0</b></div>
+      <div class="stat"><span>Completed</span><b id="count-done">0</b></div>
+    </div>
+    <section class="card">
+      <h1>Service requests</h1>
+      <div class="filters">
+        <select id="filter-status"><option value="">All statuses</option></select>
+        <select id="filter-category"><option value="">All categories</option></select>
+        <button class="secondary" id="reset-demo" title="Restore sample data">Reset demo data</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>Category</th><th>Priority</th><th>Description</th><th>Assigned to</th><th>Status</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <p class="note">Prototype: no login — the admin view is open for demonstration. Changes are saved in this browser only.</p>
+    </section>
+  </main>
+  <script src="store.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    CH_STATUSES.forEach((s) => $("filter-status").insertAdjacentHTML("beforeend", `<option>${s}</option>`));
+    CH_CATEGORIES.forEach((c) => $("filter-category").insertAdjacentHTML("beforeend", `<option>${c}</option>`));
+    const options = (list, current) => list.map((v) => `<option ${v === current ? "selected" : ""}>${v}</option>`).join("");
+    const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+    function render() {
+      const list = chLoad();
+      $("count-open").textContent = list.filter((r) => r.status === "Open").length;
+      $("count-progress").textContent = list.filter((r) => r.status === "In Progress").length;
+      $("count-done").textContent = list.filter((r) => r.status === "Completed").length;
+      const fs = $("filter-status").value, fc = $("filter-category").value;
+      const rows = list
+        .filter((r) => (!fs || r.status === fs) && (!fc || r.category === fc))
+        .sort((a, b) => b.id.localeCompare(a.id));
+      $("rows").innerHTML = rows.map((r) => `
+        <tr data-id="${r.id}">
+          <td><b>${r.id}</b><br><small>${esc(r.studentId)}</small></td>
+          <td>${r.category}</td>
+          <td>${r.priority}</td>
+          <td>${esc(r.description)}</td>
+          <td><select data-field="assignee">${options(CH_STAFF, r.assignee)}</select></td>
+          <td><select data-field="status">${options(CH_STATUSES, r.status)}</select></td>
+        </tr>`).join("") || `<tr><td colspan="6">No requests match the filter.</td></tr>`;
+    }
+
+    $("rows").addEventListener("change", (event) => {
+      const field = event.target.dataset.field;
+      if (!field) return;
+      const id = event.target.closest("tr").dataset.id;
+      chUpdate(id, { [field]: event.target.value });
+      render();
+    });
+    $("filter-status").addEventListener("change", render);
+    $("filter-category").addEventListener("change", render);
+    $("reset-demo").addEventListener("click", () => { chReset(); render(); });
+    render();
+  </script>
+</body>
+</html>
